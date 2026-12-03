@@ -157,10 +157,11 @@ export function renderClaudeMember(
 
   const cleanRole = role ? stripTrailingDotsAndSpace(role) : undefined;
   const roleKey = cleanRole ? cleanRole.toLowerCase() : undefined;
+  const summaryIncludesRole = parsed.identity.purpose === undefined && roleKey !== undefined;
   const routed = routing
     .filter((r) => r.routeTo === id)
     .map((r) => r.workType)
-    .filter((workType) => !roleKey || stripTrailingDotsAndSpace(workType).toLowerCase() !== roleKey);
+    .filter((workType) => !summaryIncludesRole || stripTrailingDotsAndSpace(workType).toLowerCase() !== roleKey);
   const summary =
     parsed.identity.purpose ??
     (cleanRole

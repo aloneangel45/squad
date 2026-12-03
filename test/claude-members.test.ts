@@ -131,7 +131,18 @@ describe('renderClaudeMember: charter → Claude subagent frontmatter', () => {
       NOTE,
     );
     expect(JSON.parse(frontmatter(mdWithPurpose).description!)).toBe(
-      'Owns the API layer. Owns: API Contracts. Spawned by the Squad coordinator.',
+      'Owns the API layer. Owns: Backend Dev; API Contracts. Spawned by the Squad coordinator.',
+    );
+
+    const mdQaWithPurpose = renderClaudeMember(
+      'qa-engineer',
+      '# QA Engineer — QA Engineer\n\n## Identity\n- **ID:** `qa-engineer`\n- **Purpose:** Improves release confidence.\n',
+      [{ workType: 'QA Engineer', routeTo: 'qa-engineer' }],
+      '.squad',
+      NOTE,
+    );
+    expect(JSON.parse(frontmatter(mdQaWithPurpose).description!)).toBe(
+      'Improves release confidence. Owns: QA Engineer. Spawned by the Squad coordinator.',
     );
   });
 
