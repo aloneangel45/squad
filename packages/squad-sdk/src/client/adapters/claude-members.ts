@@ -127,6 +127,8 @@ function memberIds(agentsAbs: string): string[] {
     .sort();
 }
 
+const TRAILING_SENTENCE_PUNCT = new Set(['.', '!', '?', ',', ':', ';']);
+
 function stripTrailingDotsAndSpace(value: string): string {
   let end = value.length;
   while (end > 0) {
@@ -135,6 +137,21 @@ function stripTrailingDotsAndSpace(value: string): string {
     end--;
   }
   return value.slice(0, end).trim();
+}
+
+function normalizeRoleComparison(value: string): string {
+  let end = value.length;
+  while (end > 0) {
+    const ch = value[end - 1]!;
+    if (!TRAILING_SENTENCE_PUNCT.has(ch) && !/\s/.test(ch)) break;
+    end--;
+  }
+  return value.slice(0, end).trim().toLowerCase();
+}
+
+function ensureSentenceEnding(value: string): string {
+  const last = value[value.length - 1];
+  return last === '.' || last === '!' || last === '?' ? value : `${value}.`;
 }
 
 export function renderClaudeMember(
@@ -156,18 +173,20 @@ export function renderClaudeMember(
   const notes = [...host.rejected];
 
   const cleanRole = role ? stripTrailingDotsAndSpace(role) : undefined;
-  const roleKey = cleanRole ? cleanRole.toLowerCase() : undefined;
+  const normalizedRole = cleanRole ? normalizeRoleComparison(cleanRole) : '';
+  const roleKey = normalizedRole !== '' ? normalizedRole : undefined;
+  const nameKey = normalizeRoleComparison(name);
   const summaryIncludesRole = parsed.identity.purpose === undefined && roleKey !== undefined;
   const routed = routing
     .filter((r) => r.routeTo === id)
     .map((r) => r.workType)
-    .filter((workType) => !summaryIncludesRole || stripTrailingDotsAndSpace(workType).toLowerCase() !== roleKey);
+    .filter((workType) => !summaryIncludesRole || normalizeRoleComparison(workType) !== roleKey);
   const summary =
     parsed.identity.purpose ??
     (cleanRole
-      ? name.trim().toLowerCase() === roleKey
-        ? `${cleanRole}.`
-        : `${name}, ${cleanRole}.`
+      ? nameKey === roleKey
+        ? ensureSentenceEnding(cleanRole)
+        : `${name}, ${ensureSentenceEnding(cleanRole)}`
       : `${name}, Squad team member.`);
   const description = oneLine(
     `${summary}${routed.length > 0 ? ` Owns: ${routed.join('; ')}.` : ''} Spawned by the Squad coordinator.`,

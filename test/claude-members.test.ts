@@ -144,6 +144,32 @@ describe('renderClaudeMember: charter → Claude subagent frontmatter', () => {
     expect(JSON.parse(frontmatter(mdQaWithPurpose).description!)).toBe(
       'Improves release confidence. Owns: QA Engineer. Spawned by the Squad coordinator.',
     );
+
+    const mdPunctuation = renderClaudeMember(
+      'qa-engineer',
+      '# QA Engineer — QA Engineer!\n',
+      [
+        { workType: 'QA Engineer:', routeTo: 'qa-engineer' },
+        { workType: 'QA Engineer,', routeTo: 'qa-engineer' },
+        { workType: 'C++ Core', routeTo: 'qa-engineer' },
+      ],
+      '.squad',
+      NOTE,
+    );
+    expect(JSON.parse(frontmatter(mdPunctuation).description!)).toBe(
+      'QA Engineer! Owns: C++ Core. Spawned by the Squad coordinator.',
+    );
+
+    const mdMeaningfulPunct = renderClaudeMember(
+      'csharp-dev',
+      '# Alice — Dev\n\n## Identity\n- **Name:** Alice\n- **Role:** C#\n',
+      [{ workType: 'C', routeTo: 'csharp-dev' }],
+      '.squad',
+      NOTE,
+    );
+    expect(JSON.parse(frontmatter(mdMeaningfulPunct).description!)).toBe(
+      'Alice, C#. Owns: C. Spawned by the Squad coordinator.',
+    );
   });
 
   it('points the subagent at its charter and history, and forbids nested dispatch', () => {
