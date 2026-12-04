@@ -127,26 +127,21 @@ function memberIds(agentsAbs: string): string[] {
     .sort();
 }
 
+const TRAILING_DISPLAY_PUNCT = new Set(['.', ',', ':', ';']);
 const TRAILING_SENTENCE_PUNCT = new Set(['.', '!', '?', ',', ':', ';']);
 
-function stripTrailingDotsAndSpace(value: string): string {
+function stripTrailingChars(value: string, chars: ReadonlySet<string>): string {
   let end = value.length;
   while (end > 0) {
     const ch = value[end - 1]!;
-    if (ch !== '.' && !/\s/.test(ch)) break;
+    if (!chars.has(ch) && !/\s/.test(ch)) break;
     end--;
   }
   return value.slice(0, end).trim();
 }
 
 function normalizeRoleComparison(value: string): string {
-  let end = value.length;
-  while (end > 0) {
-    const ch = value[end - 1]!;
-    if (!TRAILING_SENTENCE_PUNCT.has(ch) && !/\s/.test(ch)) break;
-    end--;
-  }
-  return value.slice(0, end).trim().toLowerCase();
+  return stripTrailingChars(value, TRAILING_SENTENCE_PUNCT).toLowerCase();
 }
 
 function ensureSentenceEnding(value: string): string {
@@ -172,7 +167,7 @@ export function renderClaudeMember(
   const role = parsed.identity.role;
   const notes = [...host.rejected];
 
-  const cleanRole = role ? stripTrailingDotsAndSpace(role) : undefined;
+  const cleanRole = role ? stripTrailingChars(role, TRAILING_DISPLAY_PUNCT) : undefined;
   const normalizedRole = cleanRole ? normalizeRoleComparison(cleanRole) : '';
   const roleKey = normalizedRole !== '' ? normalizedRole : undefined;
   const nameKey = normalizeRoleComparison(name);

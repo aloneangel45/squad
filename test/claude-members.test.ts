@@ -145,6 +145,20 @@ describe('renderClaudeMember: charter → Claude subagent frontmatter', () => {
       'Improves release confidence. Owns: QA Engineer. Spawned by the Squad coordinator.',
     );
 
+    const mdPunct = renderClaudeMember(
+      'qa-engineer',
+      '# QA Engineer! — QA Engineer,\n',
+      [
+        { workType: 'QA Engineer:', routeTo: 'qa-engineer' },
+        { workType: 'Load Testing', routeTo: 'qa-engineer' },
+      ],
+      '.squad',
+      NOTE,
+    );
+    expect(JSON.parse(frontmatter(mdPunct).description!)).toBe(
+      'QA Engineer. Owns: Load Testing. Spawned by the Squad coordinator.',
+    );
+
     const mdPunctuation = renderClaudeMember(
       'qa-engineer',
       '# QA Engineer — QA Engineer!\n',
